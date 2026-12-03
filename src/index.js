@@ -58,7 +58,8 @@ function ncc (
     // webpack defaults to `module` and `main`, but that's
     // not really what node.js supports, so we reset it
     mainFields = ['main']
-  } = {}
+  } = {},
+  priorAssets
 ) {
   // v8 cache not supported for ES modules
   if (esm)
@@ -264,7 +265,9 @@ function ncc (
       type: "filesystem",
       cacheDirectory: typeof cache === 'string' ? cache : nccCacheDir,
       name: `ncc_${hashOf(entry)}`,
-      version: nccVersion
+      version: priorAssets
+        ? nccVersion + '_' + hashOf(JSON.stringify([existingAssetNames, [...priorAssets]]))
+        : nccVersion
     },
     snapshot: {
       managedPaths: [],
@@ -346,7 +349,10 @@ function ncc (
           }, {
             loader: eval('__dirname + "/loaders/relocate-loader.js"'),
             options: {
-              customEmit,
+              customEmit: priorAssets ? (path, context) => {
+                if (context.isRequire === false && priorAssets.has(path))
+                  return '__webpack_require__.ab + ' + JSON.stringify(priorAssets.get(path));
+              } : customEmit,
               filterAssetBase,
               existingAssetNames,
               escapeNonAnalyzableRequires: true,
@@ -584,6 +590,17 @@ function ncc (
       let existingAssetNames = Object.keys(assets);
       existingAssetNames.push(`${filename}${ext === '.cjs' ? '.js' : ''}`);
       const subbuildAssets = [];
+      // Reuse files by source path, not basename: unrelated files may have
+      // the same name and still need separate outputs.
+      const emittedFiles = new Map();
+      function rememberFiles(names, compilation) {
+        for (const name of names) {
+          const meta = relocateLoader.getAssetMeta(name, compilation);
+          if (meta && meta.path && !/\.(?:[cm]?js|ts)$/.test(name))
+            emittedFiles.set(meta.path, name);
+        }
+      }
+      rememberFiles(Object.keys(assets), compilation);
       for (const asset of Object.keys(assets)) {
         if (!asset.endsWith('.js') && !asset.endsWith('.cjs') && !asset.endsWith('.ts') && !asset.endsWith('.mjs') ||
             asset.endsWith('.cache.js') || asset.endsWith('.cache.cjs') || asset.endsWith('.cache.ts') || asset.endsWith('.cache.mjs') || asset.endsWith('.d.ts')) {
@@ -620,7 +637,8 @@ function ncc (
           transpileOnly: true,
           license,
           target
-        });
+        }, emittedFiles);
+        rememberFiles(Object.keys(subbuildAssets), subbuildStats.compilation);
         Object.assign(symlinks, subbuildSymlinks);
         Object.assign(stats, subbuildStats);
         for (const subasset of Object.keys(subbuildAssets)) {
