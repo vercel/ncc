@@ -212,6 +212,14 @@ function ncc (
   var plugins = [
     {
       apply(compiler) {
+        compiler.hooks.compilation.tap("ncc", compilation => {
+          const hooks = webpack.javascript.JavascriptModulesPlugin.getCompilationHooks(compilation);
+          hooks.renderRequire.tap("ncc", (code, { chunkGraph, chunk }) => {
+            // Keep compact numeric references, but expose a string on the CommonJS module.
+            return chunkGraph.getTreeRuntimeRequirements(chunk).has(webpack.RuntimeGlobals.moduleId)
+              ? 'moduleId = String(moduleId);\n' + code : code;
+          });
+        });
         compiler.hooks.compilation.tap("relocate-loader", compilation => {
           compilationStack.push(compilation);
           relocateLoader.initAssetCache(compilation);
