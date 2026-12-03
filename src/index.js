@@ -515,10 +515,6 @@ function ncc (
       }
     }
 
-    if (map) {
-      assets[`${filename}.map`] = { source: JSON.stringify(map), permissions: defaultPermissions };
-    }
-
     if (v8cache) {
       const { Script } = require('vm');
       assets[`${filename}.cache`] = { source: new Script(code).createCachedData(), permissions: defaultPermissions };
@@ -537,7 +533,11 @@ function ncc (
 
     if (map && sourceMapRegister) {
       const registerExt = esm ? '.cjs' : ext;
-      code = (esm ? `import './sourcemap-register${registerExt}';` : `require('./sourcemap-register${registerExt}');`) + code;
+      const register = esm ? `import './sourcemap-register${registerExt}';` : `require('./sourcemap-register${registerExt}');`;
+      // With v8cache these prefixes are on the wrapper, not the mapped code.
+      code = register + (v8cache ? '' : '\n') + code;
+      if (!v8cache)
+        map.mappings = ';' + map.mappings;
       assets[`sourcemap-register${registerExt}`] = { source: fs.readFileSync(join(__dirname, `sourcemap-register.js.cache.js`)), permissions: defaultPermissions };
     }
 
@@ -554,9 +554,12 @@ function ncc (
     if (shebangMatch) {
       code = shebangMatch[0] + code;
       // add a line offset to the sourcemap
-      if (map)
+      if (map && !v8cache)
         map.mappings = ";" + map.mappings;
     }
+
+    if (map)
+      assets[`${filename}.map`] = { source: JSON.stringify(map), permissions: defaultPermissions };
 
     // __webpack_require__ can conflict with webpack injections in module scopes
     // to avoid this without recomputing the source map we replace it with an
