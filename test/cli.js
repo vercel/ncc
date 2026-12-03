@@ -2,6 +2,12 @@ const { join, resolve: pathResolve } = require('path');
 
 module.exports = [
   {
+    args: ["run", "--no-cache", "--no-source-map-register", "test/fixtures/relocate-cjs/input.cjs"],
+    expect (code, stdout) {
+      return code === 0 && stdout.trim().endsWith('hello from the CJS asset');
+    }
+  },
+  {
     args: ["run", "test/fixtures/ts-interop/interop.ts"],
     expect: { code: 0 }
   },
