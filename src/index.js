@@ -340,7 +340,7 @@ function ncc (
           }]
         },
         {
-          test: /\.(js|mjs|tsx?|node)$/,
+          test: /\.([cm]?js|tsx?|node)$/,
           use: [{
             loader: eval('__dirname + "/loaders/empty-loader.js"')
           }, {
