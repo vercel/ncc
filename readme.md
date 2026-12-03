@@ -152,3 +152,21 @@ When `watch: true` is set, the build object is not a promise, but has the follow
 ## Caveats
 
 - Files / assets are relocated based on a [static evaluator](https://github.com/vercel/webpack-asset-relocator-loader#how-it-works). Dynamic non-statically analyzable asset loads may not work out correctly
+
+## Building ncc from source
+
+From the root of an ncc checkout, use a Node.js version from the
+[CI matrix](.github/workflows/ci.yml) and the pnpm version pinned in
+`package.json`. To build just the CLI, you can skip install scripts for the
+native dependencies used by the test suite:
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm build
+node dist/ncc/cli.js --version
+```
+
+Use `node dist/ncc/cli.js` instead of a globally installed `ncc` to run your
+build. For the full test suite, follow the platform-specific setup in the
+[CI workflow](.github/workflows/ci.yml), including installing dependencies
+without `--ignore-scripts` and running `pnpm build-test-binary`.
