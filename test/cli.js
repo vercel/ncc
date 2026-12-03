@@ -2,6 +2,12 @@ const { join, resolve: pathResolve } = require('path');
 
 module.exports = [
   {
+    args: ["run", "test/fixtures/run-argv.js", "first", "--quiet", "--", "--help", "two words", "", "--"],
+    expect (code, stdout) {
+      return code === 0 && stdout.trim() === '["first","--help","two words","","--"]';
+    }
+  },
+  {
     args: ["run", "test/fixtures/ts-interop/interop.ts"],
     expect: { code: 0 }
   },

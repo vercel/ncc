@@ -18,7 +18,7 @@ const usage = `Usage: ncc <cmd> <opts>
 
 Commands:
   build <input-file> [opts]
-  run <input-file> [opts]
+  run <input-file> [opts] [-- <script-args...>]
   cache clean|dir|size
   help
   version
@@ -188,6 +188,7 @@ async function runCmd (argv, stdout, stderr) {
     nccError(`Error: No command specified\n${usage}`, 2);
 
   let run = false;
+  let runArgs;
   let outDir = args["--out"];
   const quiet = args["--quiet"];
   const statsOutFile = args["--stats-out"];
@@ -228,8 +229,7 @@ async function runCmd (argv, stdout, stderr) {
 
     break;
     case "run":
-      if (args._.length > 2)
-        errTooManyArguments("run");
+      runArgs = args._.splice(2);
 
       if (args["--out"])
         errFlagNotCompatible("--out", "run");
@@ -340,7 +340,7 @@ async function runCmd (argv, stdout, stderr) {
           } while (nodeModulesDir = resolve(nodeModulesDir, "../../node_modules"));
           if (nodeModulesDir)
             symlinkSync(nodeModulesDir, outDir + "/node_modules", "junction");
-          ps = require("child_process").fork(`${outDir}/index${ext}`, {
+          ps = require("child_process").fork(`${outDir}/index${ext}`, runArgs, {
             stdio: api ? 'pipe' : 'inherit'
           });
           if (api) {
