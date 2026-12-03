@@ -8,6 +8,16 @@ function normalizeForWindows(str) {
   return str.trim().replace(/\\r/g, '').replace(/\r/g, '').replace(/;+/g, ';');
 }
 
+it('points a CJS bundle at the map emitted for its public filename', async () => {
+  const filename = 'custom.cjs';
+  const { code, assets, map } = await ncc(`${__dirname}/fixtures/test.cjs`, {
+    filename, sourceMap: true, sourceMapRegister: false, cache: false
+  });
+  expect(code.trim().split('\n').pop()).toBe(`//# sourceMappingURL=${filename}.map`);
+  expect(JSON.parse(map).file).toBe(filename);
+  expect(assets[`${filename}.map`].source).toBe(map);
+});
+
 for (const unitTest of fs.readdirSync(`${__dirname}/unit`)) {
   if (process.platform === 'win32' && unitTest.includes('shebang')) {
     continue;

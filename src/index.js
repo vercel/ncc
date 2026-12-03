@@ -296,8 +296,7 @@ function ncc (
     },
     output: {
       path: "/",
-      // Webpack only emits sourcemaps for files ending in .js
-      filename: ext === '.cjs' ? filename + '.js' : filename,
+      filename,
       libraryTarget: esm ? 'module' : 'commonjs2',
       strictModuleExceptionHandling: true,
       module: esm,
@@ -474,12 +473,10 @@ function ncc (
         symlinks[key] = value;
     }
 
-    // Webpack only emits sourcemaps for .js files
-    // so we need to adjust the .cjs extension handling
-    delete assets[filename + (ext === '.cjs' ? '.js' : '')];
-    delete assets[`${filename}${ext === '.cjs' ? '.js' : ''}.map`];
-    let code = mfs.readFileSync(`/${filename}${ext === '.cjs' ? '.js' : ''}`, "utf8");
-    let map = sourceMap ? JSON.parse(mfs.readFileSync(`/${filename}${ext === '.cjs' ? '.js' : ''}.map`, "utf8")) : null;
+    delete assets[filename];
+    delete assets[`${filename}.map`];
+    let code = mfs.readFileSync(`/${filename}`, "utf8");
+    let map = sourceMap ? JSON.parse(mfs.readFileSync(`/${filename}.map`, "utf8")) : null;
 
     if (minify) {
       let result;
@@ -582,7 +579,7 @@ function ncc (
     if (assetBuilds) {
       const compilation = compilationStack[compilationStack.length - 1];
       let existingAssetNames = Object.keys(assets);
-      existingAssetNames.push(`${filename}${ext === '.cjs' ? '.js' : ''}`);
+      existingAssetNames.push(filename);
       const subbuildAssets = [];
       for (const asset of Object.keys(assets)) {
         if (!asset.endsWith('.js') && !asset.endsWith('.cjs') && !asset.endsWith('.ts') && !asset.endsWith('.mjs') ||
