@@ -48,7 +48,7 @@ Outputs the Node.js compact build of `input.js` into `dist/index.js`.
 #### Commands:
 ```
   build <input-file> [opts]
-  run <input-file> [opts]
+  run <input-file> [opts] [-- <script-args...>]
   cache clean|dir|size
   help
   version
@@ -82,6 +82,9 @@ For testing and debugging, a file can be built into a temporary directory and ex
 ```bash
 $ ncc run input.js
 ```
+
+Pass positional arguments after the input file. Use `--` before any flags
+intended for the script, for example `ncc run input.js -- --verbose "two words"`.
 
 ### With TypeScript
 
