@@ -62,13 +62,11 @@ else {
   api = true;
 }
 
-function renderSummary(code, map, assets, ext, outDir, buildTime) {
+function renderSummary(code, assets, ext, outDir, buildTime) {
   if (outDir && !outDir.endsWith(sep)) outDir += sep;
   const codeSize = Math.round(Buffer.byteLength(code, "utf8") / 1024);
-  const mapSize = map ? Math.round(Buffer.byteLength(map, "utf8") / 1024) : 0;
   const assetSizes = Object.create(null);
   let totalSize = codeSize;
-  let maxAssetNameLength = 8 + (map ? 4 : 0); // length of index.js(.map)?
   for (const asset of Object.keys(assets)) {
     const assetSource = assets[asset].source;
     const assetSize = Math.round(
@@ -76,7 +74,6 @@ function renderSummary(code, map, assets, ext, outDir, buildTime) {
     );
     assetSizes[asset] = assetSize;
     totalSize += assetSize;
-    if (asset.length > maxAssetNameLength) maxAssetNameLength = asset.length;
   }
   const orderedAssets = Object.keys(assets).sort((a, b) =>
     assetSizes[a] > assetSizes[b] ? 1 : -1
@@ -87,9 +84,6 @@ function renderSummary(code, map, assets, ext, outDir, buildTime) {
   let indexRender = `${codeSize
     .toString()
     .padStart(sizePadding, " ")}kB  ${outDir}index${ext}`;
-  let indexMapRender = map ? `${mapSize
-    .toString()
-    .padStart(sizePadding, " ")}kB  ${outDir}index${ext}.map` : '';
 
   let output = "",
     first = true;
@@ -100,20 +94,13 @@ function renderSummary(code, map, assets, ext, outDir, buildTime) {
       output += indexRender + "\n";
       indexRender = null;
     }
-    if (mapSize && mapSize < assetSizes[asset] && indexMapRender) {
-      output += indexMapRender + "\n";
-      indexMapRender = null;
-    }
     output += `${assetSizes[asset]
       .toString()
       .padStart(sizePadding, " ")}kB  ${outDir}${asset}`;
   }
 
-  if (indexRender) {
+  if (indexRender)
     output += (first ? "" : "\n") + indexRender;
-    first = false;
-  }
-  if (indexMapRender) output += (first ? "" : "\n") + indexMapRender;
 
   output += `\n${totalSize}kB  [${buildTime}ms] - ncc ${nccVersion}`;
 
@@ -275,7 +262,7 @@ async function runCmd (argv, stdout, stderr) {
         }
       );
 
-      async function handler ({ err, code, map, assets, symlinks, stats }) {
+      async function handler ({ err, code, assets, symlinks, stats }) {
         // handle watch errors
         if (err) {
           stderr.write(err + '\n');
@@ -294,7 +281,6 @@ async function runCmd (argv, stdout, stderr) {
           ))
         );
         writeFileSync(`${outDir}/index${ext}`, code, { mode: code.match(shebangRegEx) ? 0o777 : 0o666 });
-        if (map) writeFileSync(`${outDir}/index${ext}.map`, map);
 
         for (const asset of Object.keys(assets)) {
           const assetPath = outDir + "/" + asset;
@@ -311,7 +297,6 @@ async function runCmd (argv, stdout, stderr) {
           stdout.write(
             renderSummary(
               code,
-              map,
               assets,
               ext,
               run ? "" : relative(process.cwd(), outDir),

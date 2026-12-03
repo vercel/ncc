@@ -77,6 +77,12 @@ module.exports = [
     }
   },
   {
+    args: ["build", "-o", "tmp", "--source-map", "--no-source-map-register", "test/fixtures/test.cjs"],
+    expect (code, stdout) {
+      return code === 0 && stdout.split(/\r?\n/).filter(line => line.endsWith(join("tmp", "index.cjs.map"))).length === 1;
+    }
+  },
+  {
     args: ["build", "-o", "tmp", "test/fixtures/test.mjs"],
     expect (code, stdout, stderr) {
       return stdout.toString().indexOf(join('tmp', 'index.mjs')) !== -1;
