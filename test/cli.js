@@ -2,6 +2,10 @@ const { join, resolve: pathResolve } = require('path');
 
 module.exports = [
   {
+    args: ["run", "--no-cache", "test/fixtures/module-id/index.js"],
+    expect: { code: 0 }
+  },
+  {
     args: ["run", "test/fixtures/ts-interop/interop.ts"],
     expect: { code: 0 }
   },
