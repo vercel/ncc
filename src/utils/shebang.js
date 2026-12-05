@@ -1,1 +1,1 @@
-module.exports = /^#![^\n\r]*[\r\n]/;
+module.exports = /^#![^\n\r]*(?:\r\n?|\n)/;
