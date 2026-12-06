@@ -62,6 +62,8 @@ Outputs the Node.js compact build of `input.js` into `dist/index.js`.
   -s, --source-map         Generate source map
   -a, --asset-builds       Build nested JS assets recursively, useful for
                            when code is loaded as an asset eg for workers.
+  --asset-builds-exclude [glob] Copy matching asset paths without compiling.
+                            Can be used many times with --asset-builds.
   --no-source-map-register Skip source-map-register source map support
   -e, --external [mod]     Skip bundling 'mod'. Can be used many times
   -q, --quiet              Disable build summaries / non-error outputs
@@ -73,6 +75,12 @@ Outputs the Node.js compact build of `input.js` into `dist/index.js`.
   --target [es]            ECMAScript target to use for output (default: es2015)
                            Learn more: https://webpack.js.org/configuration/target
   -d, --debug              Show debug logs
+```
+
+When using `--asset-builds`, assets that should remain unchanged (for example, browser JavaScript served by a Node.js application) can be excluded from the recursive compilation. Patterns match emitted asset paths relative to the output directory, using `/` as the separator:
+
+```bash
+ncc build index.js --asset-builds --asset-builds-exclude 'client-dist/**'
 ```
 
 ### Execution Testing
@@ -118,6 +126,7 @@ require('@vercel/ncc')('/path/to/input', {
   minify: false, // default
   sourceMap: false, // default
   assetBuilds: false, // default
+  assetBuildsExclude: [], // glob patterns for assets to copy without compiling
   sourceMapBasePrefix: '../', // default treats sources as output-relative
   // when outputting a sourcemap, automatically include
   // source-map-support in the output file (increases output by 32kB).

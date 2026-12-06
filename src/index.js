@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const { join, dirname, extname, resolve: pathResolve } = require("path");
 const webpack = require("webpack");
 const MemoryFS = require("memory-fs");
+const { Minimatch } = require("minimatch");
 const terser = require("terser");
 const tsconfigPaths = require("tsconfig-paths");
 const { loadTsconfig } = require("tsconfig-paths/lib/tsconfig-loader");
@@ -45,6 +46,7 @@ function ncc (
     sourceMapRegister = true,
     sourceMapBasePrefix = '../',
     assetBuilds = false,
+    assetBuildsExclude = [],
     watch = false,
     v8cache = false,
     filterAssetBase = process.cwd(),
@@ -583,10 +585,12 @@ function ncc (
       const compilation = compilationStack[compilationStack.length - 1];
       let existingAssetNames = Object.keys(assets);
       existingAssetNames.push(`${filename}${ext === '.cjs' ? '.js' : ''}`);
+      const exclude = assetBuildsExclude.map(pattern => new Minimatch(pattern, { dot: true, nonegate: true, nocomment: true }));
       const subbuildAssets = [];
       for (const asset of Object.keys(assets)) {
         if (!asset.endsWith('.js') && !asset.endsWith('.cjs') && !asset.endsWith('.ts') && !asset.endsWith('.mjs') ||
-            asset.endsWith('.cache.js') || asset.endsWith('.cache.cjs') || asset.endsWith('.cache.ts') || asset.endsWith('.cache.mjs') || asset.endsWith('.d.ts')) {
+            asset.endsWith('.cache.js') || asset.endsWith('.cache.cjs') || asset.endsWith('.cache.ts') || asset.endsWith('.cache.mjs') || asset.endsWith('.d.ts') ||
+            exclude.some(pattern => pattern.match(asset))) {
           existingAssetNames.push(asset);
           continue;
         }
