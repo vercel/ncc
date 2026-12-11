@@ -1,8 +1,8 @@
 /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 695:
-/***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
+/***/ 695
+(module, __unused_webpack_exports, __nccwpck_require__) {
 
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
@@ -116,15 +116,15 @@
   ;
   
 
-/***/ }),
+/***/ },
 
-/***/ 928:
-/***/ ((module) => {
+/***/ 928
+(module) {
 
 "use strict";
 module.exports = require("path");
 
-/***/ })
+/***/ }
 
 /******/ 	});
 /************************************************************************/

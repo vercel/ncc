@@ -42,12 +42,12 @@ __nccwpck_require__.d(__webpack_exports__, {
   test: () => (/* reexport */ test)
 });
 
-;// CONCATENATED MODULE: ./test/unit/ts-decl-dir/test.ts
+;// ./test/unit/ts-decl-dir/test.ts
 function test(arg) {
     return arg;
 }
 
-;// CONCATENATED MODULE: ./test/unit/ts-decl-dir/input.js
+;// ./test/unit/ts-decl-dir/input.js
 
 
 module.exports = __webpack_exports__;

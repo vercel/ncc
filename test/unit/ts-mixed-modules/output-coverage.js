@@ -2,8 +2,8 @@
 /******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 475:
-/***/ ((module, exports) => {
+/***/ 475
+(module, exports) {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
@@ -13,7 +13,7 @@ const config = {
 module.exports = config;
 
 
-/***/ })
+/***/ }
 
 /******/ 	});
 /************************************************************************/

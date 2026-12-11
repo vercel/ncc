@@ -2,18 +2,18 @@
 /******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 344:
-/***/ ((__unused_webpack_module, exports) => {
+/***/ 344
+(__unused_webpack_module, exports) {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports["default"] = {};
 
 
-/***/ }),
+/***/ },
 
-/***/ 300:
-/***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
+/***/ 300
+(__unused_webpack_module, exports, __nccwpck_require__) {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
@@ -22,7 +22,7 @@ var dep_dep_js_1 = __nccwpck_require__(344);
 Object.defineProperty(exports, "default", ({ enumerable: true, get: function () { return dep_dep_js_1.default; } }));
 
 
-/***/ })
+/***/ }
 
 /******/ 	});
 /************************************************************************/
@@ -62,7 +62,7 @@ Object.defineProperty(exports, "default", ({ enumerable: true, get: function () 
 /******/ 	
 /************************************************************************/
 var __webpack_exports__ = {};
-// This entry need to be wrapped in an IIFE because it uses a non-standard name for the exports (exports).
+// This entry needs to be wrapped in an IIFE because it uses a non-standard name for the exports (exports).
 (() => {
 var exports = __webpack_exports__;
 
