@@ -68,12 +68,12 @@
 /************************************************************************/
 var __webpack_exports__ = {};
 
-;// CONCATENATED MODULE: external "piscina"
+;// external "piscina"
 const external_piscina_namespaceObject = require("piscina");
 var external_piscina_default = /*#__PURE__*/__nccwpck_require__.n(external_piscina_namespaceObject);
-;// CONCATENATED MODULE: external "path"
+;// external "path"
 const external_path_namespaceObject = require("path");
-;// CONCATENATED MODULE: ./test/unit/bundle-subasset2/input.ts
+;// ./test/unit/bundle-subasset2/input.ts
 
 
 const piscina = new (external_piscina_default())({
