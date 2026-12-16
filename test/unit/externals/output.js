@@ -1,29 +1,29 @@
 /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 708:
-/***/ ((module) => {
+/***/ 708
+(module) {
 
 "use strict";
 module.exports = require("external-replace/replaced/some-file");
 
-/***/ }),
+/***/ },
 
-/***/ 371:
-/***/ ((module) => {
+/***/ 371
+(module) {
 
 "use strict";
 module.exports = require("externalmapped");
 
-/***/ }),
+/***/ },
 
-/***/ 689:
-/***/ ((module) => {
+/***/ 689
+(module) {
 
 "use strict";
 module.exports = require("regexexternal");
 
-/***/ })
+/***/ }
 
 /******/ 	});
 /************************************************************************/
