@@ -1,12 +1,12 @@
 /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 267:
-/***/ (() => {
+/***/ 267
+() {
 
 console.log('browser file!!')
 
-/***/ })
+/***/ }
 
 /******/ 	});
 /************************************************************************/
@@ -86,7 +86,7 @@ console.log('browser file!!')
 /******/ 	
 /************************************************************************/
 var __webpack_exports__ = {};
-// This entry need to be wrapped in an IIFE because it need to be in strict mode.
+// This entry needs to be wrapped in an IIFE because it needs to be in strict mode.
 (() => {
 "use strict";
 __nccwpck_require__.r(__webpack_exports__);

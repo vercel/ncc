@@ -1,21 +1,21 @@
 /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 643:
-/***/ ((module) => {
+/***/ 643
+(module) {
 
 module.exports = eval("require")("./not-foud2.js");
 
 
-/***/ }),
+/***/ },
 
-/***/ 875:
-/***/ ((module) => {
+/***/ 875
+(module) {
 
 module.exports = eval("require")("./not-found.js");
 
 
-/***/ })
+/***/ }
 
 /******/ 	});
 /************************************************************************/
