@@ -2,6 +2,12 @@ const { join, resolve: pathResolve } = require('path');
 
 module.exports = [
   {
+    args: ["run", "--no-cache", "--no-source-map-register", "test/fixtures/relocate-cjs/input.cjs"],
+    expect (code, stdout) {
+      return code === 0 && stdout.trim().endsWith('hello from the CJS asset');
+    }
+  },
+  {
     args: ["run", "--no-cache", "--no-source-map-register", "test/fixtures/circular-star-exports/main.mjs"],
     expect (code, stdout) {
       return code === 0 && stdout.trim().split(/\r?\n/).includes("1");
