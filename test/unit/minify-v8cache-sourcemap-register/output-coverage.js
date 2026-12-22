@@ -5,4 +5,4 @@ const cachedData = !process.pkg && require('process').platform !== 'win32' && re
 const scriptOpts = { filename: basename + '.cache.js', columnOffset: -62 }
 const script = new Script(wrap(source), cachedData ? Object.assign({ cachedData }, scriptOpts) : scriptOpts);
 (script.runInThisContext())(exports, require, module, __filename, __dirname);
-if (cachedData) process.on('exit', () => { try { writeFileSync(basename + '.cache', script.createCachedData()); } catch(e) {} });
+if (script.cachedDataRejected) process.on('exit', () => { try { writeFileSync(basename + '.cache', script.createCachedData()); } catch(e) {} });
