@@ -30,6 +30,8 @@ Options:
   -s, --source-map         Generate source map
   -a, --asset-builds       Build nested JS assets recursively, useful for
                            when code is loaded as an asset eg for workers.
+  --asset-builds-exclude [glob] Copy matching asset paths without compiling.
+                            Can be used many times with --asset-builds.
   --no-source-map-register Skip source-map-register source map support
   -e, --external [mod]     Skip bundling 'mod'. Can be used many times
   -q, --quiet              Disable build summaries / non-error outputs
@@ -144,6 +146,7 @@ async function runCmd (argv, stdout, stderr) {
       "--version": Boolean,
       "-v": "--version",
       "--asset-builds": Boolean,
+      "--asset-builds-exclude": [String],
       '-a': '--asset-builds',
       "--debug": Boolean,
       "-d": "--debug",
@@ -265,6 +268,7 @@ async function runCmd (argv, stdout, stderr) {
           sourceMap: args["--source-map"] || run,
           sourceMapRegister: args["--no-source-map-register"] ? false : undefined,
           assetBuilds: args["--asset-builds"] ? true : false,
+          assetBuildsExclude: args["--asset-builds-exclude"],
           cache: args["--no-cache"] ? false : undefined,
           watch: args["--watch"],
           v8cache: args["--v8-cache"],
