@@ -135,6 +135,8 @@ require('@vercel/ncc')('/path/to/input', {
 })
 ```
 
+When writing several bundles to one directory, set `filename` (for example, `filename: 'first.js'`) and write `code` to that name. With `sourceMap: true`, the source map is already included in `assets` under `filename + '.map'`; if you write all the assets, you don't need to write the returned `map` separately.
+
 When `watch: true` is set, the build object is not a promise, but has the following signature:
 
 ```js
