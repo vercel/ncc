@@ -1,7 +1,7 @@
 const resolve = require("resolve");
 const fs = require("graceful-fs");
 const crypto = require("crypto");
-const { join, dirname, extname, resolve: pathResolve } = require("path");
+const { join, dirname, extname, delimiter, resolve: pathResolve } = require("path");
 const webpack = require("webpack");
 const MemoryFS = require("memory-fs");
 const terser = require("terser");
@@ -64,6 +64,7 @@ function ncc (
   if (esm)
     v8cache = false;
 
+  const nodePath = (process.env.NODE_PATH || '').split(delimiter).filter(Boolean).map(dir => pathResolve(dir));
   const cjsDeps = () => ({
     mainFields,
     extensions: SUPPORTED_EXTENSIONS,
@@ -264,7 +265,7 @@ function ncc (
       type: "filesystem",
       cacheDirectory: typeof cache === 'string' ? cache : nccCacheDir,
       name: `ncc_${hashOf(entry)}`,
-      version: nccVersion
+      version: nodePath.length ? nccVersion + JSON.stringify(nodePath) : nccVersion
     },
     snapshot: {
       managedPaths: [],
@@ -312,7 +313,7 @@ function ncc (
         esm: esmDeps(),
         url: { preferRelative: true },
         worker: { ...esmDeps(), preferRelative: true },
-        commonjs: cjsDeps(),
+        commonjs: { ...cjsDeps(), modules: ['node_modules', ...nodePath] },
         amd: cjsDeps(),
         // for backward-compat: loadModule
         loader: cjsDeps(),

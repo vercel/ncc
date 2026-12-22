@@ -41,6 +41,10 @@ If building an `.mjs` or `.js` module inside a `"type": "module"` [package bound
 
 Outputs the Node.js compact build of `input.js` into `dist/index.js`.
 
+For CommonJS `require()`, ncc searches directories listed in `NODE_PATH`
+after the usual `node_modules` directories. Set it when building; bundled
+dependencies do not need `NODE_PATH` at runtime.
+
 > Note: If the input file is using a `.cjs` extension, then so will the corresponding output file.
 > This is useful for packages that want to use `.js` files as modules in native Node.js using
 > a `"type": "module"` in the package.json file.
