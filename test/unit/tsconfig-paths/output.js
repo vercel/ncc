@@ -1,10 +1,13 @@
 /******/ (() => { // webpackBootstrap
+/******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 651
-(module) {
+/***/ 829
+(__unused_webpack_module, exports) {
 
-module.exports = eval("require")("@module");
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports["default"] = {};
 
 
 /***/ }
@@ -47,13 +50,12 @@ module.exports = eval("require")("@module");
 /******/ 	
 /************************************************************************/
 var __webpack_exports__ = {};
-// This entry needs to be wrapped in an IIFE because it needs to be in strict mode.
+// This entry needs to be wrapped in an IIFE because it uses a non-standard name for the exports (exports).
 (() => {
-"use strict";
 var exports = __webpack_exports__;
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-const _module_1 = __nccwpck_require__(651);
+const _module_1 = __nccwpck_require__(829);
 console.log(_module_1.default);
 
 })();

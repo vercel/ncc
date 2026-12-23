@@ -124,6 +124,9 @@ function ncc (
     };
 
     const tsconfigPathsOptions = { silent: true }
+    if (configFileAbsolutePath && !process.env.TS_NODE_PROJECT) {
+      tsconfigPathsOptions.configFile = configFileAbsolutePath;
+    }
     if (fullTsconfig.compilerOptions.allowJs) {
       tsconfigPathsOptions.extensions = SUPPORTED_EXTENSIONS
     }
