@@ -146,14 +146,20 @@ function ncc (
           if (result) return callback(null, innerPath, result);
           // ESM-only packages (exports with only an "import" condition, e.g.
           // @actions/core 3) cannot be resolved with the "require" condition.
-          // Retry those with the ESM conditions so they can still be bundled;
-          // packages that resolve for "require" are unaffected.
-          if (err && err.message.includes('is not exported') && compiler) {
+          // Retry those once with the ESM conditions so they can still be
+          // bundled; packages that resolve for "require" are unaffected. The
+          // marker stops the retry re-entering this fallback when a subpath
+          // is excluded from both conditions, which would loop forever
+          // instead of reporting the resolution error.
+          if (err && err.message.includes('is not exported') && compiler &&
+              !(resolveContext && resolveContext.__nccEsmFallback)) {
             esmResolver = esmResolver || compiler.resolverFactory.get('normal', esmDeps());
-            return esmResolver.resolve(context, path, request, resolveContext, function (esmErr, esmPath, esmResult) {
-              if (esmResult) return callback(null, esmPath, esmResult);
-              return callback(err);
-            });
+            return esmResolver.resolve(context, path, request,
+              { ...resolveContext, __nccEsmFallback: true },
+              function (esmErr, esmPath, esmResult) {
+                if (esmResult) return callback(null, esmPath, esmResult);
+                return callback(err);
+              });
           }
           if (err && !err.message.startsWith('Can\'t resolve'))
             return callback(err);
