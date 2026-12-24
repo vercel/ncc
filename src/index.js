@@ -108,6 +108,8 @@ function ncc (
     existingAssetNames.push(`${filename}.cache`);
     existingAssetNames.push(`${filename}.cache${ext}`);
   }
+  let compiler;
+  let esmResolver;
   const resolvePlugins = [];
   // add TsconfigPathsPlugin to support `paths` resolution in tsconfig
   // we need to catch here because the plugin will
@@ -142,6 +144,17 @@ function ncc (
         const self = this;
         resolve.call(self, context, path, request, resolveContext, function (err, innerPath, result) {
           if (result) return callback(null, innerPath, result);
+          // ESM-only packages (exports with only an "import" condition, e.g.
+          // @actions/core 3) cannot be resolved with the "require" condition.
+          // Retry those with the ESM conditions so they can still be bundled;
+          // packages that resolve for "require" are unaffected.
+          if (err && err.message.includes('is not exported') && compiler) {
+            esmResolver = esmResolver || compiler.resolverFactory.get('normal', esmDeps());
+            return esmResolver.resolve(context, path, request, resolveContext, function (esmErr, esmPath, esmResult) {
+              if (esmResult) return callback(null, esmPath, esmResult);
+              return callback(err);
+            });
+          }
           if (err && !err.message.startsWith('Can\'t resolve'))
             return callback(err);
           // Allow .js resolutions to .tsx? from .tsx?
@@ -258,7 +271,7 @@ function ncc (
     }));
   }
 
-  const compiler = webpack({
+  compiler = webpack({
     entry,
     cache: cache === false ? undefined : {
       type: "filesystem",
