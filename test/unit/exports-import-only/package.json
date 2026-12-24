@@ -1,0 +1,9 @@
+{
+  "name": "esm-only",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./esm.js"
+    }
+  }
+}
