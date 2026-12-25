@@ -341,6 +341,9 @@ function ncc (
         },
         {
           test: /\.(js|mjs|tsx?|node)$/,
+          // The relocate loader turns __non_webpack_require__ into eval("require"),
+          // and there is no require in ES modules. Webpack uses createRequire instead.
+          exclude: esm ? /@@notfound\.js$/ : [],
           use: [{
             loader: eval('__dirname + "/loaders/empty-loader.js"')
           }, {
