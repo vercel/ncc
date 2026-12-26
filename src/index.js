@@ -58,7 +58,8 @@ function ncc (
     // webpack defaults to `module` and `main`, but that's
     // not really what node.js supports, so we reset it
     mainFields = ['main']
-  } = {}
+  } = {},
+  priorAssets
 ) {
   // v8 cache not supported for ES modules
   if (esm)
@@ -215,6 +216,66 @@ function ncc (
         compiler.hooks.compilation.tap("relocate-loader", compilation => {
           compilationStack.push(compilation);
           relocateLoader.initAssetCache(compilation);
+          if (priorAssets && priorAssets.size) {
+            // Deduplicate after asset-relocator runs instead of via customEmit:
+            // customEmit returns a fresh closure per call, which breaks
+            // asset-relocator's identity check on conditional asset expressions.
+            compilation.hooks.processAssets.tap(
+              {
+                name: "ncc-reuse-prior-assets",
+                stage: webpack.Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE
+              },
+              assets => {
+                const chunkFiles = new Set();
+                for (const chunk of compilation.chunks) {
+                  for (const file of chunk.files)
+                    chunkFiles.add(file);
+                }
+                const replacements = [];
+                for (const name of Object.keys(assets)) {
+                  if (chunkFiles.has(name))
+                    continue;
+                  const meta = relocateLoader.getAssetMeta(name, compilation);
+                  const priorName = meta && meta.path && priorAssets.get(meta.path);
+                  if (!priorName || priorName === name)
+                    continue;
+                  replacements.push({
+                    name,
+                    from: '__webpack_require__.ab + ' + JSON.stringify(name.replace(/\\/g, '/')),
+                    to: '__webpack_require__.ab + ' + JSON.stringify(priorName.replace(/\\/g, '/')),
+                    replaced: false
+                  });
+                }
+                if (!replacements.length)
+                  return;
+                for (const file of chunkFiles) {
+                  const asset = compilation.getAsset(file);
+                  if (!asset)
+                    continue;
+                  const raw = asset.source.source();
+                  const source = typeof raw === 'string' ? raw : raw.toString('utf8');
+                  let replaceSource;
+                  for (const item of replacements) {
+                    let pos = 0;
+                    let index;
+                    while ((index = source.indexOf(item.from, pos)) !== -1) {
+                      if (!replaceSource)
+                        replaceSource = new webpack.sources.ReplaceSource(asset.source);
+                      replaceSource.replace(index, index + item.from.length - 1, item.to);
+                      item.replaced = true;
+                      pos = index + item.from.length;
+                    }
+                  }
+                  if (replaceSource)
+                    compilation.updateAsset(file, replaceSource);
+                }
+                for (const { name, replaced } of replacements) {
+                  if (replaced || (!name.includes('/') && !name.includes('\\')))
+                    compilation.deleteAsset(name);
+                }
+              }
+            );
+          }
         });
         compiler.hooks.watchRun.tap("ncc", () => {
           if (rebuildHandler)
@@ -264,7 +325,9 @@ function ncc (
       type: "filesystem",
       cacheDirectory: typeof cache === 'string' ? cache : nccCacheDir,
       name: `ncc_${hashOf(entry)}`,
-      version: nccVersion
+      version: priorAssets
+        ? nccVersion + '_' + hashOf(JSON.stringify([existingAssetNames, [...priorAssets]]))
+        : nccVersion
     },
     snapshot: {
       managedPaths: [],
@@ -584,6 +647,17 @@ function ncc (
       let existingAssetNames = Object.keys(assets);
       existingAssetNames.push(`${filename}${ext === '.cjs' ? '.js' : ''}`);
       const subbuildAssets = [];
+      // Reuse files by source path, not basename: unrelated files may have
+      // the same name and still need separate outputs.
+      const emittedFiles = new Map();
+      function rememberFiles(names, compilation) {
+        for (const name of names) {
+          const meta = relocateLoader.getAssetMeta(name, compilation);
+          if (meta && meta.path && !/\.(?:[cm]?js|ts)$/.test(name) && !emittedFiles.has(meta.path))
+            emittedFiles.set(meta.path, name);
+        }
+      }
+      rememberFiles(Object.keys(assets), compilation);
       for (const asset of Object.keys(assets)) {
         if (!asset.endsWith('.js') && !asset.endsWith('.cjs') && !asset.endsWith('.ts') && !asset.endsWith('.mjs') ||
             asset.endsWith('.cache.js') || asset.endsWith('.cache.cjs') || asset.endsWith('.cache.ts') || asset.endsWith('.cache.mjs') || asset.endsWith('.d.ts')) {
@@ -620,7 +694,8 @@ function ncc (
           transpileOnly: true,
           license,
           target
-        });
+        }, emittedFiles);
+        rememberFiles(Object.keys(subbuildAssets), subbuildStats.compilation);
         Object.assign(symlinks, subbuildSymlinks);
         Object.assign(stats, subbuildStats);
         for (const subasset of Object.keys(subbuildAssets)) {
